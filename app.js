@@ -276,6 +276,16 @@ function setMusic(on) {
   on ? music.start(() => Math.round(clockAt(pos) / LINE + .05) % 4 + (clockAt(pos) < 0 ? 4 : 0)) : music.stop();
   $('sound').classList.toggle('playing', on); $('sound').setAttribute('aria-label', on ? '琴声：开 Music on' : '琴声：关 Music off');
 }
+// Sound is on unless it was turned off last time. Browsers hold it back until the first tap, click or key,
+// so try at once and otherwise wait for one. The button shows what can really be heard.
+let soundOff = false; try { soundOff = localStorage.getItem('oam-sound') === 'off'; } catch { }
+function wakeMusic() {
+  if (soundOff) return; let probe; const evs = ['pointerup', 'keydown'];
+  const begin = () => { evs.forEach(n => removeEventListener(n, touch, true)); probe?.close().catch(() => { }); probe = null; if (!soundOff && !music.on) setMusic(true); };
+  const touch = e => { if (e.target.closest?.('#sound,#seal') || navigator.userActivation?.isActive === false) return; begin(); }; // the speaker answers for itself
+  evs.forEach(n => addEventListener(n, touch, true));
+  try { probe = new (window.AudioContext || window.webkitAudioContext)(); if (probe.state === 'running') begin(); else probe.onstatechange = () => { if (probe?.state === 'running') begin(); }; } catch { }
+}
 document.addEventListener('visibilitychange', () => music.hush(document.hidden));
 
 /* ---------- controls ---------- */
@@ -284,7 +294,7 @@ function setPlay(p) { playing = p; const b = $('play'); b.classList.toggle('paus
 const LANGS = { both: ['中英', '中英双语 both languages'], zh: ['中', '中文 Chinese only'], en: ['EN', '英文 English only'] }, NEXT = { both: 'zh', zh: 'en', en: 'both' };
 function setLang(l) { lang = LANGS[l] ? l : 'both'; document.body.dataset.lang = lang; $('lang').textContent = LANGS[lang][0]; $('lang').setAttribute('aria-label', `语言 Language: ${LANGS[lang][1]}. 下一个 Next: ${LANGS[NEXT[lang]][1]}`); shown = ''; try { localStorage.setItem('oam-lang', lang); } catch { } }
 $('play').onclick = () => setPlay(!playing);
-$('sound').onclick = () => setMusic(!music.on);
+$('sound').onclick = () => { setMusic(!music.on); soundOff = !music.on; try { localStorage.setItem('oam-sound', soundOff ? 'off' : 'on'); } catch { } };
 $('style').onclick = () => setStyle(nextStyle(style));
 $('lang').onclick = () => setLang(NEXT[lang]);
 addEventListener('wheel', e => { e.preventDefault(); const k = e.deltaMode === 1 ? 18 : 1; go(e.ctrlKey ? -e.deltaY * .012 : e.deltaY * k * .0016); }, { passive: false });
@@ -307,6 +317,6 @@ addEventListener('resize', resize);
   const q = new URLSearchParams(location.search); let st = q.get('style'); try { st ||= localStorage.getItem('oam-style'); } catch { }
   await setStyle(STYLES[st] ? st : 'ink'); document.body.classList.add('ready'); ready = true;
   // for checking stills: ?at=5.3 opens paused at that depth
-  const at = q.get('at'); if (at !== null) { pos = +at; setPlay(false); clock = 12; bloom = 1; }
+  const at = q.get('at'); if (at !== null) { pos = +at; setPlay(false); clock = 12; bloom = 1; } else wakeMusic();
   requestAnimationFrame(frame);
 })();

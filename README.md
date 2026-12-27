@@ -7,7 +7,7 @@ The story that never ends, as an endless zoom through a Chinese landscape, paint
 - It plays by itself. Scroll, swipe or pinch to go faster, slower or backwards. Space pauses.
 - The sound, language and style buttons show what is on now, and a tap moves to the next choice. Language goes from both to Chinese only, then English only, then back.
 - The last button steps through the four styles: 水墨, 青绿, 皮影, 敦煌. It opens in ink. To link straight to one, add `?style=ink`, `blue`, `shadow` or `dun` to the address.
-- The loudspeaker turns on the guqin. It starts silent, because browsers only allow sound after a tap.
+- The guqin is on by default. Most browsers hold sound back until the first tap, click or key press, so it starts then. The loudspeaker turns it off and on, and your choice is remembered.
 - Red appears once in the story, on the old monk's robe. Look for the speck in the temple door. The only other red is the painter's seal, 徐桑榆, in the sky beside the peak. Tap it to visit [xusangyu.com](https://www.xusangyu.com).
 
 ## Put it on GitHub Pages
