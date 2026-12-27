@@ -8,7 +8,7 @@ The story that never ends, as an endless zoom through a Chinese landscape, paint
 - The sound, language and style buttons show what is on now, and a tap moves to the next choice. Language goes from both to Chinese only, then English only, then back.
 - The last button steps through the four styles: 水墨, 青绿, 皮影, 敦煌. It opens in ink. To link straight to one, add `?style=ink`, `blue`, `shadow` or `dun` to the address.
 - The loudspeaker turns on the guqin. It starts silent, because browsers only allow sound after a tap.
-- Red appears once in the whole world, on the old monk's robe. Look for the speck in the temple door.
+- Red appears once in the story, on the old monk's robe. Look for the speck in the temple door. The only other red is the painter's seal, 徐桑榆, in the sky beside the peak. Tap it to visit [xusangyu.com](https://www.xusangyu.com).
 
 ## Put it on GitHub Pages
 
@@ -31,6 +31,8 @@ cd tools
 npm install
 npm run paint
 ```
+
+The seal is cut separately, in white small seal script (小篆) after the *Shuowen Jiezi*: `pip install pillow`, then `python3 tools/seal.py`. Its place in the world is the `seal` line in `WORLD`, in `app.js`, and its link is in `index.html`.
 
 The Dunhuang deer is drawn after the deer king of the Mogao cave murals.
 

@@ -22,6 +22,9 @@ body{background:var(--ground);transition:background .8s;color:var(--ink);overscr
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity .5s}
 #view:active{cursor:grabbing}
 .ready #view{opacity:1}
+/* lies over the seal in the painting; app.js moves it */
+#seal{position:fixed;top:0;left:0;visibility:hidden;border-radius:4px;-webkit-tap-highlight-color:transparent}
+#seal:focus-visible{outline:3px solid var(--line);outline-offset:3px}
 /* the title slip pasted at the edge of a scroll */
 #slip{position:fixed;top:clamp(16px,4vh,44px);left:clamp(16px,3.6vw,56px);padding:clamp(12px,1.6vmin,18px) clamp(7px,1vmin,12px);background:var(--slip);outline:1px solid var(--line);outline-offset:-4px;box-shadow:0 1px 0 #0002,0 5px 16px #2a231233;pointer-events:none}
 /* one fixed cell per character, stacked: the slip's size never depends on vertical text layout, which iOS measures wrongly */
@@ -47,7 +50,7 @@ button:focus-visible{outline:3px solid var(--line);outline-offset:2px}
 #load p{margin:0;width:1.1em;font:400 52px/1.18 "Huihuan Stele","KaiTi",serif;text-align:center}#load span{display:block}
 #load i{display:block;width:120px;height:2px;background:#1b1b1e22}#load #bar{display:block;height:100%;background:var(--line);transform:scaleX(0);transform-origin:left;transition:transform .3s}
 .ready #load{opacity:0}
-body:not(.ready) :is(#slip,#foot,#tools){visibility:hidden}
+body:not(.ready) :is(#seal,#slip,#foot,#tools){visibility:hidden}
 #sorry{display:none;font:18px/1.5 "IM Fell English",Georgia,serif;max-width:30ch;text-align:center}
 .nogl #sorry{display:block}.nogl #load i{display:none}
 @media(max-width:350px){#tools{gap:4px}button{min-width:40px;padding:0 8px}#lang{min-width:52px}}
@@ -56,6 +59,7 @@ body:not(.ready) :is(#slip,#foot,#tools){visibility:hidden}
 </head>
 <body data-lang="both" data-style="ink">
 <canvas id="view" role="img" aria-label="山水长卷：一座山，山上一座庙，庙里老和尚拿着一把画着同一座山的团扇。A painted mountain, a temple on it, and inside an old monk whose round fan is painted with the same mountain."></canvas>
+<a id="seal" href="https://www.xusangyu.com" target="_blank" rel="noopener author" aria-label="徐桑榆印 Seal of Sangyu Xu. Opens xusangyu.com in a new tab" title="徐桑榆 Sangyu Xu"></a>
 <div id="load"><p><span>从</span><span>前</span></p><i><span id="bar"></span></i><div id="sorry">This picture needs WebGL 2. Try a current version of Safari, Chrome, Edge or Firefox.</div></div>
 <div id="slip"><p id="zh" lang="zh-Hans" aria-live="polite"></p></div>
 <div id="foot"><p id="en" lang="en" aria-live="polite"></p><p id="hint">滑动或双指缩放，可进可退。点喇叭听琴<br>Swipe, scroll or pinch to move. Tap the speaker for music</p></div>

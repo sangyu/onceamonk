@@ -20,6 +20,7 @@ const WORLD = [
   mist(-120, -130, -420, 1500, 260, .8), mist(330, 40, -380, 760, 90, .55, { b: 1 }),
   { s: 'main', box: [-280, 340, -300, 235], z: -130 },
   { s: 'cloud', box: [-250, -100, 118, 168], z: -210, drift: 26, ph: 1, only: 'shadow dun' }, { s: 'cloud', flip: 1, box: [60, 260, 200, 267], z: -240, drift: 30, ph: 4, only: 'shadow dun' }, { s: 'cloud', box: [-50, 40, 96, 126], z: -90, drift: 16, ph: 2.4, only: 'shadow dun' },
+  { s: 'seal', box: [143, 169, 93, 119], z: -60, nf: 30, link: 1 }, // the painter's seal, in the open sky beside the peak
   { s: 'bird', birds: 1, z: -70 },
   mist(-60, -20, -100, 620, 130, .95, { b: 1 }), mist(130, -70, -80, 560, 130, .9), mist(0, 4, -60, 260, 54, .85),
   { s: 'pagoda', box: [-47, -21, -10, 74], z: -26, hz: .35 },
@@ -193,6 +194,7 @@ function drawWorld(u, clip) {
     const k = F * flat / d; if ((x1 - x0) * k < .4 || x1 * k < -W || x0 * k > W || y1 * k < -H || y0 * k > H) continue;
     if (it.smoke) o.mode = 2; if (it.water) o.mode = 4; if (it.flip) o.uv = [1, 0, 0, 1];
     const nod = it.bob && drawn === 'shadow' ? .05 * Math.sin(clock * 2.3) * Math.max(0, Math.sin(clock * .6)) : 0; // a puppet nods when the rod is moved
+    if (it.link) { const at = [x0, x1].map(x => (x + sway[0] * it.z) * k), up = [y0, y1].map(y => (y + sway[1] * it.z) * k); sealAt = [W / 2 + (at[0] + at[1]) / 2, H / 2 - (up[0] + up[1]) / 2, a > .3 && (!clip || Math.hypot(at[1], up[1]) < clip) ? at[1] - at[0] : 0]; }
     quad(it.s, [x0 - nod * 1.2, y0, it.z], [x1 - x0, 0, 0], [nod * (y1 - y0), y1 - y0, 0], o);
   }
 }
@@ -229,16 +231,21 @@ function caption() {
   const en = $('en'); en.textContent = l.en; en.style.animation = 'none'; void en.offsetWidth; en.style.animation = '';
 }
 function frame(t) {
-  const real = Math.min(.5, (t - last) / 1000 || 0), dt = Math.min(.05, real); last = t; // the story keeps real time even when frames are dropped if (!calm.matches || playing) clock += dt;
+  const real = Math.min(.5, (t - last) / 1000 || 0), dt = Math.min(.05, real); last = t; // the story keeps real time even when frames are dropped
+  if (!calm.matches || playing) clock += dt;
   const P = STYLES[style].paper, k = Math.min(1, dt * 5); paper = paper.map((v, i) => v + (P[i] - v) * k); bloom = calm.matches ? bloomTo : clamp(bloom + (bloomTo > bloom ? dt / 2.4 : -dt / .7));
   if (ready) { if (playing) { const now = clockAt(pos), beat = music.time; let rate = 1; if (beat !== null) { const off = ((beat - now + 8) % 16 + 16) % 16 - 8; rate = clamp(1 + off * .12, .72, 1.32); } pos = depth(now + real * rate); } // drift gently until line and phrase meet
     pos += push * Math.min(1, dt * 7); push *= 1 - Math.min(1, dt * 7); }
   render(); requestAnimationFrame(frame);
 }
-let mx = 0, my = 0;
+let mx = 0, my = 0, sealAt = null;
+function followSeal() { // a real link lies over the painted seal and moves with it
+  const e = $('seal'), r = innerWidth / W, show = !!sealAt && bloom > .9 && sealAt[2] * r > 14; e.style.visibility = show ? 'visible' : 'hidden'; if (!show) return;
+  const s = Math.max(44, sealAt[2] * r); e.style.width = e.style.height = s + 'px'; e.style.transform = `translate(${sealAt[0] * r - s / 2}px,${sealAt[1] * r - s / 2}px)`;
+}
 function render() {
   const a = calm.matches ? 0 : 1; sx += ((mx * .035 + Math.sin(clock * .23) * .012 * a) - sx) * .04; sy += ((my * .018 + Math.sin(clock * .17 + 1) * .005 * a) - sy) * .04;
-  gl.uniform2f(loc.res, W, H); gl.uniform1f(loc.time, clock); gl.uniform3fv(loc.paper, paper); gl.uniform1f(loc.ink, drawn === 'ink' ? 1 : 0); gl.uniform1i(loc.kind, KIND[drawn]); gl.uniform1f(loc.bloom, bloom); drawWorld(pos - Math.floor(pos / LOOP) * LOOP, 0); caption();
+  sealAt = null; gl.uniform2f(loc.res, W, H); gl.uniform1f(loc.time, clock); gl.uniform3fv(loc.paper, paper); gl.uniform1f(loc.ink, drawn === 'ink' ? 1 : 0); gl.uniform1i(loc.kind, KIND[drawn]); gl.uniform1f(loc.bloom, bloom); drawWorld(pos - Math.floor(pos / LOOP) * LOOP, 0); followSeal(); caption();
 }
 
 /* ---------- switching painting ---------- */
