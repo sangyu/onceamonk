@@ -12,12 +12,14 @@ const FAN_R = 0.757;          // radius of the silk inside the rim
 const mist = (x, y, z, w, h, a, o = {}) => ({ s: o.b ? 'mistB' : 'mistA', box: [x - w / 2, x + w / 2, y - h / 2, y + h / 2], z, a, nf: o.nf ?? 40, drift: o.drift ?? w * .03, ph: x + y, only: o.only, in: o.in });
 const WORLD = [
   { s: 'far1', box: [-2400, 2400, -500, 700], z: -2600 },
+  { s: 'sky', box: [-1080, 1080, -520, 1280], z: -1000, only: 'dun' }, // flowers falling through the air of the cave paintings
   mist(-300, -260, -2000, 4200, 420, .8),
   { s: 'far2', box: [-1450, 1450, -420, 480], z: -1300 },
   mist(200, -190, -900, 2600, 330, .85, { b: 1 }),
   { s: 'mid', box: [-950, 950, -420, 430], z: -600 },
   mist(-120, -130, -420, 1500, 260, .8), mist(330, 40, -380, 760, 90, .55, { b: 1 }),
   { s: 'main', box: [-280, 340, -300, 235], z: -130 },
+  { s: 'cloud', box: [-250, -100, 118, 168], z: -210, drift: 26, ph: 1, only: 'shadow dun' }, { s: 'cloud', flip: 1, box: [60, 260, 200, 267], z: -240, drift: 30, ph: 4, only: 'shadow dun' }, { s: 'cloud', box: [-50, 40, 96, 126], z: -90, drift: 16, ph: 2.4, only: 'shadow dun' },
   { s: 'bird', birds: 1, z: -70 },
   mist(-60, -20, -100, 620, 130, .95, { b: 1 }), mist(130, -70, -80, 560, 130, .9), mist(0, 4, -60, 260, 54, .85),
   { s: 'pagoda', box: [-47, -21, -10, 74], z: -26, hz: .35 },
@@ -31,14 +33,15 @@ const WORLD = [
   { s: 'sidewall', quad: [[-14, -2.75, 8], [0, 0, -15], [0, 16, 0]], z: -6.9, room: 1 }, { s: 'sidewall', quad: [[14, -2.75, 8], [0, 0, -15], [0, 16, 0]], z: -6.9, room: 1 },
   { s: 'floor', quad: [[-14, -2.75, 8.5], [28, 0, 0], [0, 0, -15.5]], z: -6.8, room: 1 },
   { s: 'table', box: [5.3, 8.9, -2.8, -.5], z: -1.4, room: 1, nf: .8 },
-  { s: 'littlemonk', box: [-5.2, -.7, -3.2, 1.3], z: -.25, room: .5, nf: .5, bob: 1 },
-  { s: 'oldmonk', box: [-1.2, 6.4, -3.4, 3.5], z: -.12, nf: .3 },
+  { s: 'littlemonk', box: [-5.2, -.7, -3.2, 1.3], flat: [-5.2, -.7, -3.5, 1.3], z: -.25, room: .5, nf: .5, bob: 1 },
+  { s: 'oldmonk', box: [-1.2, 6.4, -3.4, 3.5], flat: [-1.2, 6.4, -3.5, 3.7], z: -.12, nf: .3 },
   { fan: 1, z: 0 },
   { s: 'fan', box: [-1, 1, -2.4, 1], z: 0, nf: .2 },
   { s: 'cat', box: [-2.05, -.45, -2.95, -1.83], z: .7, room: .5, nf: .5 },
   // the front of the hall and its courtyard
   { s: 'hall', box: [-31, 31, -7, 28.5], z: 8, hz: .22, nf: 2.2 }, { s: 'door', box: [-13, 13, -7, 15], z: 8, nf: 2.2, near: [70, 40] },
   { s: 'paving', quad: [[-46, -6.7, 46], [92, 0, 0], [0, 0, -38]], z: 9, nf: 1 },
+  { s: 'deer', box: [-20, -8.4, -7.2, 3.4], z: 30, nf: 4, only: 'dun' },
   { s: 'censer', box: [-3.4, 3.4, -6.9, -1], z: 20, nf: 2 }, { smoke: 1, box: [-2.4, 2.4, -2.3, 9], z: 20, nf: 6 },
   { s: 'pine', box: [-43, -13, -9, 27], z: 26, hz: .2, nf: 5 }, { s: 'pine', flip: 1, box: [17, 43, -9, 22], z: 33, hz: .2, nf: 5 },
   { s: 'crag', box: [-210, 210, -300, 4], z: 46, nf: 130 }, { s: 'terrace', box: [-60, 60, -48, 6], z: 46.5, nf: 9, near: [420, 190] },
@@ -50,6 +53,7 @@ const WORLD = [
   mist(-120, -80, 180, 260, 90, .9, { nf: 50, only: 'ink' }), mist(120, -120, 182, 300, 90, 1, { b: 1, nf: 50, only: 'ink' }),
   { s: 'water', box: [-300, 300, -270, -96], z: 190, nf: 50, water: 1 },
   { s: 'boat', box: [-26, -4, -134, -118.6], z: 214, nf: 40, sail: 1 },
+  { s: 'cloud', box: [-150, -30, -84, -44], z: 200, nf: 50, drift: 20, ph: 3, only: 'shadow dun' }, { s: 'cloud', flip: 1, box: [30, 170, -112, -65], z: 196, nf: 50, drift: 22, ph: 5, only: 'shadow dun' },
   mist(40, -112, 220, 360, 34, .6), 
   { s: 'nearL', box: [-290, -26, -215, -18], z: 250, nf: 50 }, { s: 'nearR', box: [20, 235, -172, -38], z: 300, nf: 50 },
   mist(-40, -118, 330, 240, 30, .55, { b: 1 }),
@@ -71,7 +75,7 @@ void main(){ vec3 p=O+U*q.x+V*q.y; p.xy+=sway*p.z; st=q; uv=vec2(mix(uvr.x,uvr.z
   gl_Position=vec4(cam.xy*p.xy,0.,cam.z-p.z); }`;
 const FS = `#version 300 es
 precision highp float; in vec2 uv; in vec2 st; out vec4 o;
-uniform sampler2D tex,weave; uniform int mode; uniform float alpha,time,light,haze,F; uniform vec3 clip,paper; uniform vec2 res; uniform float ink,bloom;
+uniform sampler2D tex,weave; uniform int mode; uniform float alpha,time,light,haze,F; uniform vec3 clip,paper; uniform vec2 res; uniform float ink,bloom; uniform int kind;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){ vec2 c=gl_FragCoord.xy-res*.5; float a=alpha; float r=length(c);
@@ -86,45 +90,60 @@ void main(){ vec2 c=gl_FragCoord.xy-res*.5; float a=alpha; float r=length(c);
       float f=n(p*4.+3.)*.55+n(p*9.)*.3+n(p*21.)*.15, m=length(p-vec2(-.135,.295));
       float w=.17*smoothstep(.30,.75,f)*smoothstep(.02,.34,y)+.15*exp(-m*m*60.)*(.45+f); w*=smoothstep(.0445,.0490,m+(f-.5)*.004);
       k=mix(paper,vec3(.105,.105,.12),w); }
+    if(kind==2) k=paper*(1.+(n(p*5.)-.5)*.03);                                            // the cloth screen
+    if(kind==3){ float f=n(p*3.)*.6+n(p*9.)*.4; k=paper*(.90+.20*f); k=mix(k,vec3(.63,.70,.64),smoothstep(.62,.80,n(p*2.+7.)*.7+n(p*13.)*.3)*.35); } // bare plaster, stained
     t=vec4(k,1.);
   } else if(mode==2){ // incense smoke
     float y=st.y; float k=smoothstep(0.,.35,y); float w=.5+(sin(y*17.-time*.9)*.13+sin(y*31.-time*1.4+1.)*.05+(n(vec2(y*7.-time*.35,2.))-.5)*.5)*k;
     float w2=.5+(sin(y*14.-time*.8+2.)*.15+(n(vec2(y*9.-time*.4,7.))-.5)*.5)*k;
     float s=.008+.030*y; float m=exp(-pow((st.x-w)/s,2.))+.7*exp(-pow((st.x-w2)/(s*1.5),2.));
-    m*=smoothstep(0.,.05,y)*(1.-smoothstep(.2,.8,y))*.42; t=ink>.5?vec4(vec3(.16)*m*.8,m*.8):vec4(vec3(.95,.93,.85)*m,m);
+    m*=smoothstep(0.,.05,y)*(1.-smoothstep(.2,.8,y))*.42; t=ink>.5?vec4(vec3(.16)*m*.8,m*.8):kind==2?vec4(vec3(.30,.16,.07)*m,m):vec4(vec3(.95,.93,.85)*m,m);
   } else if(mode==3){ // shading on the fan's silk, gone once you are inside
     float e=r/clip.z; float m=.34*smoothstep(.72,1.,e); m*=1.-ink*.45; t=vec4(mix(vec3(.22,.15,.07),vec3(.12),ink)*m,m);
   } else { vec2 u=uv; if(mode==4){ u.x+=sin(uv.y*60.+time*.8)*.0011; u.y+=sin(uv.x*30.+time*.5)*.0016; } t=texture(tex,u); }
-  t.rgb*=light; t.rgb=mix(t.rgb,mix(vec3(.90,.862,.74),paper,ink)*t.a,haze);
+  t.rgb*=light; t.rgb=mix(t.rgb,(kind==0?vec3(.90,.862,.74):paper)*t.a,haze);
   if(bloom<1.){ vec2 b=c/length(res*.5); t.rgb=mix(paper*t.a,t.rgb,smoothstep(0.,.35,bloom*1.92-r/length(res*.5)-n(b*5.)*.34-n(b*19.)*.12)); }
-  float g=texture(weave,gl_FragCoord.xy/256.).r; t.rgb*=mix(.93+.14*g,.955+.07*g,ink);
+  float g=texture(weave,gl_FragCoord.xy/(kind==3?1024.:256.)).r; t.rgb*=kind==3?.80+.36*g:mix(.93+.14*g,.955+.07*g,ink);
   float v=r/length(res*.5); t.rgb*=1.-mix(.20,.08,ink)*smoothstep(.55,1.05,v);
+  if(kind==2){ // one oil lamp behind the cloth
+    float q=length((gl_FragCoord.xy-res*vec2(.5,.53))/length(res)*2.); float fl=1.+.018*sin(time*7.3)+.014*sin(time*12.9+1.)+.02*(n(vec2(time*2.1,3.))-.5);
+    vec3 l=mix(vec3(1.05,1.01,.93),vec3(.93,.66,.36),smoothstep(.10,.62,q)); l=mix(l,vec3(.30,.13,.05),smoothstep(.55,1.08,q)); t.rgb*=l*fl; }
   o=t*a; }`;
 // two paintings of the same world
 const STYLES = {
-  ink: { dir: 'art/ink/', paper: [.941, .933, .906], label: '水墨', name: '换成水墨 Switch to ink wash' },
-  blue: { dir: 'art/', paper: [.847, .780, .612], label: '青绿', name: '换成青绿 Switch to blue-green' },
+  ink: { dir: 'art/ink/', paper: [.941, .933, .906], label: '水墨', name: '水墨 ink wash' },
+  blue: { dir: 'art/', paper: [.847, .780, .612], label: '青绿', name: '青绿 blue-green' },
+  shadow: { dir: 'art/shadow/', paper: [1, .925, .722], label: '皮影', name: '皮影 shadow puppets' },
+  dun: { dir: 'art/dun/', paper: [.855, .733, .573], label: '敦煌', name: '敦煌 Dunhuang mural' },
 };
+const KIND = { blue: 0, ink: 1, shadow: 2, dun: 3 };
 let prog, loc = {}, tex = {}, weaves = {}, style = 'ink', paper = STYLES.ink.paper.slice(), bloom = 0, bloomTo = 0;
 function setupGL() {
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
   prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
-  for (const n of ['O', 'U', 'V', 'cam', 'sway', 'uvr', 'tex', 'weave', 'mode', 'alpha', 'time', 'light', 'haze', 'F', 'clip', 'res', 'paper', 'ink', 'bloom']) loc[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['O', 'U', 'V', 'cam', 'sway', 'uvr', 'tex', 'weave', 'mode', 'alpha', 'time', 'light', 'haze', 'F', 'clip', 'res', 'paper', 'ink', 'bloom', 'kind']) loc[n] = gl.getUniformLocation(prog, n);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   const q = gl.getAttribLocation(prog, 'q'); gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
   gl.uniform1i(loc.tex, 0); gl.uniform1i(loc.weave, 1);
   // the ground, tiled over the whole picture: woven silk, or paper with a few long fibres
-  const N = 256, up = d => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return t; };
+  const N = 256, up = (d, N = 256) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return t; };
   gl.activeTexture(gl.TEXTURE1); const silk = new Uint8Array(N * N * 4), xuan = new Uint8Array(N * N * 4), v = new Float32Array(N * N);
   for (let i = 0; i < N * N; i++) { const x = i % N, y = i / N | 0; silk.fill(128 + (x % 2 ? 16 : -16) * Math.random() + (y % 2 ? 22 : -22) * Math.random() + (Math.random() - .5) * 70, i * 4, i * 4 + 4); v[i] = 150 + (Math.random() - .5) * 60; }
   for (let f = 0; f < 90; f++) { let x = Math.random() * N, y = Math.random() * N, a = Math.random() * 7; const d = Math.random() < .5 ? -34 : 40; for (let k = 0; k < 46; k++) { v[((y | 0) & 255) * N + ((x | 0) & 255)] += d; a += (Math.random() - .5) * .3; x += Math.cos(a); y += Math.sin(a); } }
   for (let i = 0; i < N * N; i++) xuan.fill(clamp(v[i], 0, 255), i * 4, i * 4 + 4);
-  weaves = { blue: up(silk), ink: up(xuan) }; gl.activeTexture(gl.TEXTURE0);
+  const cloth = new Uint8Array(N * N * 4), M = 1024, wall = new Uint8Array(M * M * 4), c = new Float32Array(M * M);
+  for (let i = 0; i < N * N; i++) { const x = i % N, y = i / N | 0; cloth.fill(clamp(128 + (x % 4 < 2 ? 26 : -26) * Math.random() + (y % 4 < 2 ? 30 : -30) * Math.random() + (Math.random() - .5) * 40, 0, 255), i * 4, i * 4 + 4); }
+  for (let i = 0; i < M * M; i++) c[i] = 150 + (Math.random() - .5) * 64;
+  const crack = (x, y, a, n) => { for (let k = 0; k < n; k++) { const q = ((y | 0) & 1023) * M + ((x | 0) & 1023); c[q] -= 62 * Math.min(1, (n - k) / 60); a += (Math.random() - .5) * .55; if (Math.random() < .05) a += (Math.random() - .5) * 1.8; if (n > 90 && Math.random() < .010) crack(x, y, a + (Math.random() < .5 ? 1 : -1), n * .4 | 0); x += Math.cos(a); y += Math.sin(a); } }; // hairline cracks in the plaster
+  for (let f = 0; f < 9; f++) crack(Math.random() * M, Math.random() * M, Math.random() * 7, 200 + Math.random() * 300);
+  for (let i = 0; i < M * M; i++) wall.fill(clamp(c[i], 0, 255), i * 4, i * 4 + 4);
+  weaves = { blue: up(silk), ink: up(xuan), shadow: up(cloth), dun: up(wall, M) }; gl.activeTexture(gl.TEXTURE0);
 }
 const small = Math.hypot(screen.width, screen.height) * Math.min(2, devicePixelRatio || 1) < 2400;
-async function loadSprite(name, set, dir) {
-  const im = new Image(); im.src = `${dir}${name}.webp`; await im.decode(); let src = im;
+async function fetchSprite(name, dir) { const im = new Image(); im.src = `${dir}${name}.webp`; await im.decode(); return im; }
+function upload(name, im, set) {
+  let src = im;
   if (small && Math.max(im.width, im.height) > 1100) { const c = document.createElement('canvas'); c.width = im.width * .75 | 0; c.height = im.height * .75 | 0; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); src = c; }
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
@@ -159,25 +178,28 @@ function drawWorld(u, clip) {
     if (it.s && !tex[it.s]) continue;
     const d = D - it.z, nf = it.nf ?? 0; if (!it.quad && d <= nf * .22) continue; if (it.quad && D <= it.quad[0][2] - Math.abs(it.quad[2][2]) - 10) continue;
     let a = (it.a ?? 1) * (nf && !it.quad ? smooth(nf * .22, nf, d) : 1);
-    if (it.only && it.only !== drawn) continue;
+    if (it.only && !it.only.includes(drawn)) continue;
+    if (it.drift && it.s !== 'cloud' && KIND[drawn] > 1 && it.z > 50) a *= .55; // cut and painted shapes need less mist between them
     if (it.in) a *= smooth(44, 26, D);
     if (it.near) a *= 1 - smooth(it.near[1], it.near[0], d);
     if (a < .004) continue;
-    const o = { a, light: it.room ? 1 - (1 - room) * it.room : 1, haze: it.hzc || (it.hz ? it.hz * smooth(60, 480, d) : 0) };
+    const o = { a, light: it.room && drawn !== 'shadow' ? 1 - (1 - room) * it.room : 1, haze: it.hzc || (it.hz ? it.hz * smooth(60, 480, d) : 0) };
     if (it.quad) { quad(it.s, ...it.quad, o); continue; }
     if (it.birds) { birds(it, o, d, flat); continue; }
-    let [x0, x1, y0, y1] = it.box;
+    let [x0, x1, y0, y1] = (it.flat && KIND[drawn] > 1 && it.flat) || it.box;
     if (it.drift) { const m = Math.sin(clock * .05 + it.ph) * it.drift; x0 += m; x1 += m; }
     if (it.sail) { const m = Math.sin(clock * .045) * 16, b = Math.sin(clock * .9) * .25; x0 += m; x1 += m; y0 += b; y1 += b; }
     if (it.bob) { y1 += Math.sin(clock * 1.7) * .018; }
     const k = F * flat / d; if ((x1 - x0) * k < .4 || x1 * k < -W || x0 * k > W || y1 * k < -H || y0 * k > H) continue;
     if (it.smoke) o.mode = 2; if (it.water) o.mode = 4; if (it.flip) o.uv = [1, 0, 0, 1];
-    quad(it.s, [x0, y0, it.z], [x1 - x0, 0, 0], [0, y1 - y0, 0], o);
+    const nod = it.bob && drawn === 'shadow' ? .05 * Math.sin(clock * 2.3) * Math.max(0, Math.sin(clock * .6)) : 0; // a puppet nods when the rod is moved
+    quad(it.s, [x0 - nod * 1.2, y0, it.z], [x1 - x0, 0, 0], [nod * (y1 - y0), y1 - y0, 0], o);
   }
 }
-function birds(it, o, d, flat) { // a skein of egrets crossing the valley
-  if (4 * F * flat / d < .5) return; const T = 46, p = (clock % T) / T;
-  [[0, 0], [-9, 5], [-10, -5], [-19, 9], [-20, -8], [-30, 13]].forEach(([dx, dy], i) => { const x = -190 + p * 400 + dx, y = 58 + Math.sin(p * 5) * 14 + dy * .7 + p * 26, f = [0, 1, 2, 3][Math.floor(clock * 5 + i * 1.3) % 4], s = 7;
+const FLOCK = { ink: [6, 7, 46, 5], blue: [6, 7, 46, 5], shadow: [5, 9, 50, 4], dun: [3, 19, 64, 2.4] }; // how many, how big, seconds to cross, wing beats
+function birds(it, o, d, flat) { // egrets crossing the valley; on the cave wall, apsaras
+  if (4 * F * flat / d < .5) return; const [n, s, T, beat] = FLOCK[drawn], p = (clock % T) / T, gap = s / 7;
+  [[0, 0], [-9, 5], [-10, -5], [-19, 9], [-20, -8], [-30, 13]].slice(0, n).forEach(([dx, dy], i) => { const x = -190 + p * 400 + dx * gap, y = 58 + Math.sin(p * 5) * 14 + dy * .7 * gap + p * 26 + Math.sin(clock * .8 + i * 2) * s * .06, f = Math.floor(clock * beat + i * 1.3) % 4;
     quad('bird', [x, y, it.z], [s, 0, 0], [0, s, 0], { ...o, a: o.a * smooth(0, .08, p) * smooth(1, .92, p), uv: [f / 4, 0, (f + 1) / 4, 1] }); });
 }
 
@@ -216,24 +238,25 @@ function frame(t) {
 let mx = 0, my = 0;
 function render() {
   const a = calm.matches ? 0 : 1; sx += ((mx * .035 + Math.sin(clock * .23) * .012 * a) - sx) * .04; sy += ((my * .018 + Math.sin(clock * .17 + 1) * .005 * a) - sy) * .04;
-  gl.uniform2f(loc.res, W, H); gl.uniform1f(loc.time, clock); gl.uniform3fv(loc.paper, paper); gl.uniform1f(loc.ink, drawn === 'ink' ? 1 : 0); gl.uniform1f(loc.bloom, bloom); drawWorld(pos - Math.floor(pos / LOOP) * LOOP, 0); caption();
+  gl.uniform2f(loc.res, W, H); gl.uniform1f(loc.time, clock); gl.uniform3fv(loc.paper, paper); gl.uniform1f(loc.ink, drawn === 'ink' ? 1 : 0); gl.uniform1i(loc.kind, KIND[drawn]); gl.uniform1f(loc.bloom, bloom); drawWorld(pos - Math.floor(pos / LOOP) * LOOP, 0); caption();
 }
 
 /* ---------- switching painting ---------- */
-const NAMES = [...new Set(WORLD.map(w => w.s).filter(Boolean))];
+const namesFor = st => [...new Set(WORLD.filter(w => w.s && (!w.only || w.only.includes(st))).map(w => w.s))];
 let drawn = 'ink', turn = 0;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-// every button shows what pressing it will do, not what is on now
-const otherStyle = n => n === 'ink' ? 'blue' : 'ink';
-function offerStyle(now) { const o = STYLES[otherStyle(now)]; $('style').textContent = o.label; $('style').setAttribute('aria-label', o.name); }
+// the style, language and sound buttons show what is on now; a tap moves to the next choice
+const nextStyle = n => ({ ink: 'blue', blue: 'shadow', shadow: 'dun', dun: 'ink' })[n];
+function showStyle(now) { $('style').textContent = STYLES[now].label; $('style').setAttribute('aria-label', `画风 Style: ${STYLES[now].name}. 下一个 Next: ${STYLES[nextStyle(now)].name}`); }
 async function setStyle(name) {
   const mine = ++turn, first = !ready; style = name; const S = STYLES[name]; document.body.dataset.style = name;
-  offerStyle(name); try { localStorage.setItem('oam-style', name); } catch { }
-  bloomTo = 0; const set = {}, order = [...FIRST, ...NAMES.filter(n => !FIRST.includes(n))]; let done = 0;
-  const all = Promise.all(order.map(n => loadSprite(n, set, S.dir).then(() => { if (first) $('bar').style.transform = `scaleX(${++done / order.length})`; })));
-  try { await Promise.all([all, first ? 0 : wait(calm.matches ? 0 : 720)]); } catch (e) { for (const t of Object.values(set)) gl.deleteTexture(t); if (!first && mine === turn) { style = drawn; document.body.dataset.style = drawn; offerStyle(drawn); bloomTo = 1; } if (first) throw e; return; }
-  if (mine !== turn) { for (const t of Object.values(set)) gl.deleteTexture(t); return; } // another switch overtook this one
-  const old = tex; tex = set; drawn = name; for (const t of Object.values(old)) gl.deleteTexture(t);
+  showStyle(name); try { localStorage.setItem('oam-style', name); } catch { }
+  bloomTo = 0; const order = [...FIRST, ...namesFor(name).filter(n => !FIRST.includes(n))]; let done = 0, ims;
+  const all = Promise.all(order.map(n => fetchSprite(n, S.dir).then(im => { if (first) $('bar').style.transform = `scaleX(${++done / order.length})`; return im; })));
+  try { [ims] = await Promise.all([all, first ? 0 : wait(calm.matches ? 0 : 720)]); } catch (e) { if (first) throw e; if (mine === turn) { style = drawn; document.body.dataset.style = drawn; showStyle(drawn); bloomTo = 1; } return; }
+  if (mine !== turn) return; // another switch overtook this one
+  for (const t of Object.values(tex)) gl.deleteTexture(t); // the screen is bare now: let go of the old painting before taking up the new one
+  tex = {}; order.forEach((n, i) => upload(n, ims[i], tex)); drawn = name;
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, weaves[name]); gl.activeTexture(gl.TEXTURE0);
   if (first) paper = S.paper.slice(); bloomTo = 1;
 }
@@ -244,18 +267,18 @@ const sounds = new Promise(done => { const here = () => setTimeout(() => done(Gu
 const music = Guqin.player(sounds);
 function setMusic(on) {
   on ? music.start(() => Math.round(clockAt(pos) / LINE + .05) % 4 + (clockAt(pos) < 0 ? 4 : 0)) : music.stop();
-  $('sound').classList.toggle('playing', on); $('sound').setAttribute('aria-label', on ? '关掉琴声 Turn music off' : '打开琴声 Turn music on');
+  $('sound').classList.toggle('playing', on); $('sound').setAttribute('aria-label', on ? '琴声：开 Music on' : '琴声：关 Music off');
 }
 document.addEventListener('visibilitychange', () => music.hush(document.hidden));
 
 /* ---------- controls ---------- */
 const go = d => { push = clamp(push + d, -3, 3); document.body.classList.add('moved'); };
 function setPlay(p) { playing = p; const b = $('play'); b.classList.toggle('paused', !p); b.setAttribute('aria-label', p ? '暂停 Pause' : '继续 Play'); }
-const LANGS = { both: ['中英', '中英双语 Show both languages'], zh: ['中', '只看中文 Chinese only'], en: ['EN', '只看英文 English only'] }, NEXT = { both: 'zh', zh: 'en', en: 'both' };
-function setLang(l) { lang = LANGS[l] ? l : 'both'; document.body.dataset.lang = lang; const [text, name] = LANGS[NEXT[lang]]; $('lang').textContent = text; $('lang').setAttribute('aria-label', name); shown = ''; try { localStorage.setItem('oam-lang', lang); } catch { } }
+const LANGS = { both: ['中英', '中英双语 both languages'], zh: ['中', '中文 Chinese only'], en: ['EN', '英文 English only'] }, NEXT = { both: 'zh', zh: 'en', en: 'both' };
+function setLang(l) { lang = LANGS[l] ? l : 'both'; document.body.dataset.lang = lang; $('lang').textContent = LANGS[lang][0]; $('lang').setAttribute('aria-label', `语言 Language: ${LANGS[lang][1]}. 下一个 Next: ${LANGS[NEXT[lang]][1]}`); shown = ''; try { localStorage.setItem('oam-lang', lang); } catch { } }
 $('play').onclick = () => setPlay(!playing);
 $('sound').onclick = () => setMusic(!music.on);
-$('style').onclick = () => setStyle(otherStyle(style));
+$('style').onclick = () => setStyle(nextStyle(style));
 $('lang').onclick = () => setLang(NEXT[lang]);
 addEventListener('wheel', e => { e.preventDefault(); const k = e.deltaMode === 1 ? 18 : 1; go(e.ctrlKey ? -e.deltaY * .012 : e.deltaY * k * .0016); }, { passive: false });
 addEventListener('keydown', e => { if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); setPlay(!playing); } else if (['ArrowUp', 'ArrowRight', '+', '='].includes(e.key)) go(.5); else if (['ArrowDown', 'ArrowLeft', '-'].includes(e.key)) go(-.5); });

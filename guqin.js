@@ -1,7 +1,7 @@
 // 古琴: a small string model and one endlessly turning phrase. No recordings; every sound is computed here.
 //
 //   2/2, half note = 30 (one beat = 2 s)        1 = F, standard tuning (正调)
-//   | 5. 6. 1 | -  - | 6. 1 5. | -  - |         5. and 6. are the open sixth and seventh strings
+//   | 6. 1 5. | 5. 0 | 5. 6. 1 | 1 0 |          5. and 6. are the open sixth and seventh strings; the second 5. and 1 are soft; 0 is a rest
 //
 // Runs in three places: as a Worker (strings are computed off the main thread), in the page, and in Node for tests.
 (function (root) {
@@ -13,22 +13,24 @@
   const body = f => { let db = 0; for (const [c, w, g] of PEAKS) db += g * Math.exp(-((Math.log(f / c) / w) ** 2)); return 10 ** (db / 20) * (f * f / (f * f + 80 * 80)) / (1 + (f / 2100) ** 2) ** .75; };
 
   // One plucked string, as a sum of slowly dying partials.
-  //   stopped: a finger on the string (warmer, shorter); slide: semitones it starts away from pitch (绰); yin: vibrato depth in cents (吟)
-  function pluck({ f, dur, stopped = false, slide = 0, slideT = .22, yin = 0, bright = 1, seed = 1 }) {
+  //   The qin has three voices: open (散音), stopped (按音, a finger pressing the string: warmer, shorter) and
+  //   floating (泛音, a finger only touching it at the middle: a clear, bell-like harmonic).
+  //   slide: semitones below pitch where the finger starts (绰); yin: depth of the sway in cents, at rate per second (吟 quick and narrow, 猱 slow and wide)
+  function pluck({ f, dur, stopped = false, float = false, slide = 0, slideT = .22, yin = 0, rate = 3.6, bright = 1, seed = 1 }) {
     const N = Math.round(dur * SR), out = new Float32Array(N), r = rng(seed * 7919), B = 5e-5 * (200 / f) ** .8, B_ = 32, blocks = Math.ceil(N / B_), bend = new Float32Array(blocks), move = new Float32Array(blocks);
     for (let b = 0; b < blocks; b++) { const t = b * B_ / SR, on = Math.max(0, t - .55); // pitch over time: settling tension, the slide, then a vibrato that slows and fades
-      const vib = yin * Math.min(1, on / .5) * Math.exp(-on / 1.7) * Math.sin(2 * Math.PI * (3.6 * on - .22 * on * on * Math.exp(-on * .15)));
+      const vib = yin * Math.min(1, on / .5) * Math.exp(-on / 1.7) * Math.sin(2 * Math.PI * rate * (on - .06 * on * on * Math.exp(-on * .15)));
       const s = t < slideT * 3 ? -slide * 100 * Math.exp(-((t / slideT) ** 1.6) * 1.9) : 0; bend[b] = 2 ** ((5 * Math.exp(-t / .07) + s + vib) / 1200); move[b] = b ? Math.abs(bend[b] - bend[b - 1]) : 0; }
-    const at = .115 + r() * .012, top = Math.min(56, Math.floor(6500 / f)); // plucked close to the bridge end
+    const at = (.115 + r() * .012) * (float ? 2 : 1), top = Math.min(56, Math.floor(6500 / f)); // plucked close to the bridge end
     for (let n = 1; n <= top; n++) { const fn = n * f * Math.sqrt(1 + B * n * n), k = fn / 1000; const amp = Math.abs(Math.sin(n * Math.PI * at)) / n * Math.exp(-((k / (3.3 * bright)) ** 1.3)) * body(fn) * (.85 + r() * .3); if (amp < 1e-5) continue;
-      const loss = (stopped ? .115 + .40 * k ** 1.35 : .085 + .20 * k ** 1.4) * (.85 + r() * .3);
+      const loss = (float ? .13 + .34 * k ** 1.3 : stopped ? .115 + .40 * k ** 1.35 : .085 + .20 * k ** 1.4) * (.85 + r() * .3);
       for (let p = 0; p < 2; p++) { // the string swings in two planes that decay and beat slightly apart
         const g = amp * (p ? .34 : .72), sig = 6.908 * loss * (p ? .55 : 1.15), fp = fn + (p ? (.10 + r() * .22) * (r() < .5 ? -1 : 1) : 0), ph = r() * .9; let x = g * Math.cos(ph), y = g * Math.sin(ph); const d = Math.exp(-sig / SR), stop = Math.min(N, Math.ceil(Math.log(g / 4e-6) / sig * SR));
         for (let b = 0, i = 0; i < stop; b++) { const w = 2 * Math.PI * fp * bend[b] / SR, c = Math.cos(w) * d, s = Math.sin(w) * d, e = Math.min(stop, i + B_); for (; i < e; i++) { const u = x * c - y * s; y = x * s + y * c; x = u; out[i] += y; } } } }
     // the nail, the knock on the wood, and the finger moving along the string
     let lp = 0, lp2 = 0, sl = 0; const thud = [[104, 34], [176, 42], [262, 55], [410, 70]].map(([q, s]) => [2 * Math.PI * q * (.97 + r() * .06) / SR, s, r() * 6]);
-    for (let i = 0; i < N; i++) { const t = i / SR, wn = r() * 2 - 1; if (t < .09) { lp += (wn - lp) * .42; lp2 += (lp - lp2) * .12; out[i] += (lp - lp2) * .16 * bright * Math.exp(-t / .0045); for (const [w, s, h] of thud) out[i] += .030 * Math.sin(w * i + h) * Math.exp(-t * s); }
-      if (slide || yin) { sl += (wn - sl) * .22; out[i] += (wn - sl) * Math.min(.004, move[i / B_ | 0] * 5) * Math.exp(-t / .9); } }
+    for (let i = 0; i < N; i++) { const t = i / SR, wn = r() * 2 - 1; if (t < .09) { lp += (wn - lp) * .42; lp2 += (lp - lp2) * .12; out[i] += (lp - lp2) * (float ? .05 : .16) * bright * Math.exp(-t / .0045); for (const [w, s, h] of thud) out[i] += (float ? .008 : .030) * Math.sin(w * i + h) * Math.exp(-t * s); }
+      if (slide || yin) { sl += (wn - sl) * .22; out[i] += (wn - sl) * Math.min(.006, move[i / B_ | 0] * 7) * Math.exp(-t / .9); } }
     const a = Math.round(.0016 * SR), z = Math.round(.35 * SR); for (let i = 0; i < a; i++) out[i] *= .5 - .5 * Math.cos(Math.PI * i / a); for (let i = 0; i < z; i++) out[N - 1 - i] *= i / z;
     let pk = 0; for (let i = 0; i < N; i++) pk = Math.max(pk, Math.abs(out[i])); for (let i = 0; i < N; i++) out[i] /= pk; return out;
   }
@@ -40,15 +42,21 @@
   // string: a new note on a string silences the old one on that string
   const NOTES = {
     sol: { f: C3, dur: 9, string: 6, pan: .10, seed: 3 }, la: { f: D3, dur: 8, string: 7, pan: .16, seed: 4, bright: .95 },
-    do1: { f: F3, dur: 8, string: 7, pan: .05, seed: 5, stopped: true, slide: 1.1, yin: 17 }, do2: { f: F3, dur: 8, string: 7, pan: .05, seed: 6, stopped: true, slide: .35, slideT: .12, yin: 10, bright: .92 },
+    do2: { f: F3, dur: 8, string: 7, pan: .05, seed: 6, stopped: true, slide: .5, slideT: .14, yin: 10, bright: .92 },
+    // the long notes: pressed, sliding up into place, then swaying
+    do1: { f: F3, dur: 8, string: 7, pan: .05, seed: 5, stopped: true, slide: 2, slideT: .27, yin: 24, rate: 3.7 },
+    sol1: { f: C3, dur: 8, string: 5, pan: .0, seed: 11, stopped: true, slide: 2, slideT: .30, yin: 36, rate: 2.5 },
+    // the soft answers: harmonics at the seventh hui of the first and third strings
+    solF: { f: C3, dur: 6, string: 1, pan: -.14, seed: 12, float: true, bright: .8 }, doF: { f: F3, dur: 6, string: 3, pan: -.08, seed: 13, float: true, bright: .8 },
     SOL: { f: C3 / 2, dur: 9, string: 1, pan: -.16, seed: 7, bright: .72 }, DO: { f: F3 / 2, dur: 9, string: 3, pan: -.10, seed: 8, bright: .72 },
   };
-  // [seconds into the phrase, note, loudness]. Four phrases of two bars, one to each line of the story, then round again.
+  // [seconds into the phrase, note, loudness]. Two phrases of two bars, told twice, one to each line of the story, then round again.
+  // The last beat of every phrase is a rest: the hand is laid on the strings.
   const PHRASE = 8, SCORE = [
-    [[0, 'sol', .60], [1, 'la', .54], [2, 'do1', .70], [2, 'DO', .18]],
-    [[0, 'la', .54], [1, 'do2', .50], [2, 'sol', .66], [2, 'SOL', .26]],
-    [[0, 'sol', .56], [1, 'la', .52], [2, 'do2', .64], [2, 'DO', .30]],
-    [[0, 'la', .50], [1, 'do2', .47], [2, 'sol', .60], [2, 'SOL', .32]],
+    [[0, 'la', .56], [1, 'do2', .52], [2, 'sol1', .72], [2, 'SOL', .26], [4, 'solF', .22], [6, 'rest']],
+    [[0, 'sol', .58], [1, 'la', .54], [2, 'do1', .72], [2, 'DO', .22], [4, 'doF', .25], [6, 'rest']],
+    [[0, 'la', .52], [1, 'do2', .48], [2, 'sol1', .64], [2, 'SOL', .32], [4, 'solF', .20], [6, 'rest']],
+    [[0, 'sol', .55], [1, 'la', .51], [2, 'do1', .64], [2, 'DO', .28], [4, 'doF', .23], [6, 'rest']],
   ];
   const compute = () => ({ notes: Object.fromEntries(Object.entries(NOTES).map(([k, o]) => [k, pluck(o)])), room: room() });
 
@@ -58,7 +66,8 @@
     const graph = s => { const mk = (chs) => { const b = ctx.createBuffer(chs.length, chs[0].length, SR); chs.forEach((c, i) => b.copyToChannel(c, i)); return b; };
       bufs = Object.fromEntries(Object.entries(s.notes).map(([k, v]) => [k, mk([v])])); const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 6; lim.connect(ctx.destination); out = ctx.createGain(); out.gain.value = 0; out.connect(lim);
       const wet = ctx.createGain(), cv = ctx.createConvolver(); cv.normalize = false; cv.buffer = fit(s.room); wet.gain.value = .17; send = ctx.createGain(); send.connect(out); send.connect(cv); cv.connect(wet); wet.connect(out); };
-    const note = (t, name, g) => { const o = NOTES[name], src = ctx.createBufferSource(), v = ctx.createGain(); src.buffer = bufs[name]; t += (r() - .5) * .022; v.gain.setValueAtTime(g * (.93 + r() * .14) * .62, t); src.connect(v); let tail = v; if (ctx.createStereoPanner) { tail = ctx.createStereoPanner(); tail.pan.value = o.pan; v.connect(tail); } tail.connect(send); src.start(t);
+    const note = (t, name, g) => { if (name === 'rest') { for (const k in live) { live[k].gain.cancelScheduledValues(t); live[k].gain.setTargetAtTime(0, t, .22); delete live[k]; } return; }
+      const o = NOTES[name], src = ctx.createBufferSource(), v = ctx.createGain(); src.buffer = bufs[name]; t += (r() - .5) * .022; v.gain.setValueAtTime(g * (.93 + r() * .14) * .62, t); src.connect(v); let tail = v; if (ctx.createStereoPanner) { tail = ctx.createStereoPanner(); tail.pan.value = o.pan; v.connect(tail); } tail.connect(send); src.start(t);
       const old = live[o.string]; if (old) { old.gain.cancelScheduledValues(t); old.gain.setTargetAtTime(0, t - .012, .035); } live[o.string] = v; };
     const fill = () => { while (t0 + (next - first) * PHRASE < ctx.currentTime + 1.6) { const at = t0 + (next - first) * PHRASE; for (const [s, n, g] of SCORE[next % 4]) note(Math.max(at + s, ctx.currentTime + .02), n, g); next++; } };
     return {

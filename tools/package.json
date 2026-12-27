@@ -3,9 +3,13 @@
   "private": true,
   "description": "Paints every sprite in ../art from code",
   "scripts": {
-    "paint": "npm run ink && npm run blue",
+    "paint": "npm run ink && npm run blue && npm run shadow && npm run dun",
     "ink": "node ink-scene.js && node ink-temple.js && node ink-monks.js",
-    "blue": "node scene.js && node temple.js && node monks.js"
+    "blue": "node scene.js && node temple.js && node monks.js",
+    "shadow": "node flat-scene.js shadow && node flat-temple.js shadow && node flat-monks.js shadow",
+    "dun": "node flat-scene.js dun && node flat-temple.js dun && node flat-monks.js dun"
   },
-  "dependencies": { "@napi-rs/canvas": "^1.2.1" }
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
 }
