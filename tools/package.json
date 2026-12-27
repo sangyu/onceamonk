@@ -1,0 +1,11 @@
+{
+  "name": "once-a-mountain-painter",
+  "private": true,
+  "description": "Paints every sprite in ../art from code",
+  "scripts": {
+    "paint": "npm run ink && npm run blue",
+    "ink": "node ink-scene.js && node ink-temple.js && node ink-monks.js",
+    "blue": "node scene.js && node temple.js && node monks.js"
+  },
+  "dependencies": { "@napi-rs/canvas": "^1.2.1" }
+}

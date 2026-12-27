@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>从前有座山 Once there was a mountain</title>
+<meta name="description" content="The story that never ends, as an endless zoom through a Chinese landscape in ink.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f0eee7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 20v11' stroke='%236d4a30' stroke-width='3'/%3E%3Ccircle cx='16' cy='13' r='12' fill='%23e8dcb9' stroke='%236d4a30' stroke-width='2'/%3E%3Cpath d='M5 17l6-8 4 5 4-8 8 11a12 12 0 0 1-22 0z' fill='%231f6391'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/huihuan-stele.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Huihuan Stele";src:url(fonts/huihuan-stele.woff2) format("woff2");font-display:block}
+@font-face{font-family:"IM Fell English";src:url(fonts/im-fell-english.woff2) format("woff2");font-display:swap}
+:root{--ground:#f0eee7;--slip:#fbfaf6;--ink:#1b1b1e;--line:#1b1b1e;--soft:#55545a;--m0:#f0eee700;--m1:#f0eee7e0;--m2:#f0eee7f5;color-scheme:light}
+[data-style=blue]{--ground:#d8c79c;--slip:#f0e6c8;--ink:#1c2320;--line:#1f5b80;--soft:#4a4a36;--m0:#ece0bf00;--m1:#ece0bfd9;--m2:#ece0bff2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--ground);transition:background .8s;color:var(--ink);overscroll-behavior:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity .5s}
+#view:active{cursor:grabbing}
+.ready #view{opacity:1}
+/* the title slip pasted at the edge of a scroll */
+#slip{position:fixed;top:clamp(16px,4vh,44px);left:clamp(16px,3.6vw,56px);padding:clamp(12px,1.6vmin,18px) clamp(7px,1vmin,12px);background:var(--slip);outline:1px solid var(--line);outline-offset:-4px;box-shadow:0 1px 0 #0002,0 5px 16px #2a231233;pointer-events:none}
+/* one fixed cell per character, stacked: the slip's size never depends on vertical text layout, which iOS measures wrongly */
+#zh{margin:0;display:flex;flex-direction:column;align-items:center;width:1.1em;font:400 clamp(30px,5vmin,50px)/1 "Huihuan Stele","Weibei SC","STXinwei","STKaiti","KaiTi",serif}
+#zh span{flex:none;display:block;width:1.1em;height:1.14em;line-height:1.14em;text-align:center;white-space:nowrap;animation:wet .7s both}
+@keyframes wet{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:none}}
+/* mist rising from the lower edge, so the line stays readable over any scene */
+#foot{position:fixed;inset:auto 0 0;padding:84px 22px max(26px,env(safe-area-inset-bottom));background:linear-gradient(var(--m0),var(--m1) 58%,var(--m2));text-align:center;pointer-events:none}
+#en{margin:0;font:400 clamp(21px,3.3vmin,34px)/1.25 "IM Fell English",Georgia,serif;text-wrap:balance;animation:wet 1.1s both}
+#hint{margin:6px 0 0;font:14px/1.4 "IM Fell English",Georgia,"Songti SC","Noto Serif SC",serif;color:var(--soft);transition:opacity 1s;animation:off 1.2s 11s forwards}
+@keyframes off{to{opacity:0}}
+.moved #hint{opacity:0}
+#tools{position:fixed;top:clamp(14px,3.6vh,40px);right:clamp(12px,3.2vw,52px);display:flex;gap:8px}
+button{flex:none;min-width:44px;height:44px;padding:0 11px;white-space:nowrap;-webkit-appearance:none;appearance:none;border:0;background:var(--slip);color:var(--ink);outline:1px solid var(--line);outline-offset:-4px;box-shadow:0 3px 10px #2a231226;cursor:pointer;display:grid;place-items:center;font:400 18px/1 "Huihuan Stele","IM Fell English","Songti SC","Noto Serif SC",serif}
+@media(hover:hover){button:hover{filter:brightness(1.04)}}
+button:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+#sound path{fill:var(--ink)}#sound .on,#sound .off{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:square}
+#sound .off,#sound.playing .on{display:none}#sound.playing .off{display:block}
+#lang{min-width:60px}
+#play path{fill:var(--ink)} #play .go,#play.paused .hold{display:none} #play.paused .go{display:block}
+[data-lang=en] #slip,[data-lang=zh] #en{display:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;transition:opacity .9s;pointer-events:none}
+#load p{margin:0;width:1.1em;font:400 52px/1.18 "Huihuan Stele","KaiTi",serif;text-align:center}#load span{display:block}
+#load i{display:block;width:120px;height:2px;background:#1b1b1e22}#load #bar{display:block;height:100%;background:var(--line);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.ready #load{opacity:0}
+body:not(.ready) :is(#slip,#foot,#tools){visibility:hidden}
+#sorry{display:none;font:18px/1.5 "IM Fell English",Georgia,serif;max-width:30ch;text-align:center}
+.nogl #sorry{display:block}.nogl #load i{display:none}
+@media(max-width:350px){#tools{gap:4px}button{min-width:40px;padding:0 8px}#lang{min-width:52px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}#hint{animation:none}}
+</style>
+</head>
+<body data-lang="both" data-style="ink">
+<canvas id="view" role="img" aria-label="山水长卷：一座山，山上一座庙，庙里老和尚拿着一把画着同一座山的团扇。A painted mountain, a temple on it, and inside an old monk whose round fan is painted with the same mountain."></canvas>
+<div id="load"><p><span>从</span><span>前</span></p><i><span id="bar"></span></i><div id="sorry">This picture needs WebGL 2. Try a current version of Safari, Chrome, Edge or Firefox.</div></div>
+<div id="slip"><p id="zh" lang="zh-Hans" aria-live="polite"></p></div>
+<div id="foot"><p id="en" lang="en" aria-live="polite"></p><p id="hint">滑动或双指缩放，可进可退。点喇叭听琴<br>Swipe, scroll or pinch to move. Tap the speaker for music</p></div>
+<div id="tools">
+<button id="play" type="button"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path class="hold" d="M4 3h3.4v12H4zM10.6 3H14v12h-3.4z"/><path class="go" d="M4.5 2.5 15 9 4.5 15.5z"/></svg></button>
+<button id="sound" type="button" aria-label="打开琴声 Turn music on"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M1.5 6h3.6L10 1.8v14.4L5.1 12H1.5z"/><path class="on" d="M12.8 5.6a4.6 4.6 0 0 1 0 6.8M15.4 3a8.4 8.4 0 0 1 0 12"/><path class="off" d="M13.4 6l6 6M19.4 6l-6 6"/></svg></button>
+<button id="lang" type="button">中</button>
+<button id="style" type="button">青绿</button>
+</div>
+<script src="guqin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
